@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { recommendations } from "../../../lib/data";
 import type { UserProfile } from "../../../lib/domain";
+import { getRecommendations } from "../../../lib/ai";
 
 export async function POST(req: NextRequest) {
   const body = (await req.json()) as { profile?: UserProfile; latestScore?: number };
@@ -11,5 +11,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "profile required" }, { status: 400 });
   }
 
-  return NextResponse.json(recommendations(profile, latestScore));
+  const payload = await getRecommendations(profile, latestScore);
+  return NextResponse.json(payload);
 }

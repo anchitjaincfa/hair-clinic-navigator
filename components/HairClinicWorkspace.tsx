@@ -20,6 +20,23 @@ const defaultProfile: UserProfile = {
 
 type StepId = "profile" | "photo" | "recommendations" | "clinics";
 
+type RecommendationBuckets = {
+  quick: string[];
+  intermediate: string[];
+  clinic: string[];
+  finance: string[];
+};
+
+type RecSource = "model" | "local";
+
+type RecUiState = {
+  status: "idle" | "loading" | "ready" | "error";
+  source: RecSource;
+  model?: string;
+  buckets: RecommendationBuckets;
+  error?: string;
+};
+
 function scoreToStage(score: number): ProgressPhotoEntry["stage"] {
   if (score >= 72) return "early";
   if (score >= 60) return "early_to_mid";
@@ -52,8 +69,7 @@ function toBulletList(values: string[]) {
   return values.map((line) => <li key={line}>{line}</li>);
 }
 
-function buildActionSets(profile: UserProfile, latestScore: number | undefined): Recommendation[] {
-  const buckets = recommendations(profile, latestScore);
+function buildActionSetsFromBuckets(buckets: RecommendationBuckets): Recommendation[] {
   const out: Recommendation[] = [];
   for (const action of buckets.quick) {
     out.push({
@@ -94,6 +110,14 @@ function buildActionSets(profile: UserProfile, latestScore: number | undefined):
   return out;
 }
 
+function normalizeBuckets(profile: UserProfile, latestScore?: number): RecommendationBuckets {
+  return recommendations(profile, latestScore);
+}
+
+function isModelSource(source: string | undefined): source is RecSource {
+  return source === "model" || source === "local";
+}
+
 export default function HairClinicWorkspace() {
   const [activeStep, setActiveStep] = useState<StepId>("profile");
   const [profile, setProfile] = useState<UserProfile>(defaultProfile);
@@ -105,6 +129,11 @@ export default function HairClinicWorkspace() {
   }>({ status: "idle" });
   const [progressEntries, setProgressEntries] = useState<ProgressPhotoEntry[]>([]);
   const [selectedMatchId, setSelectedMatchId] = useState<string>(starterClinics[0]?.id ?? "");
+  const [recommendationState, setRecommendationState] = useState<RecUiState>({
+    status: "idle",
+    source: "local",
+    buckets: normalizeBuckets(defaultProfile)
+  });
 
   useEffect(() => {
     const savedProfile = window.localStorage.getItem(profileStorageKey);
@@ -137,13 +166,71 @@ export default function HairClinicWorkspace() {
 
   const latestEntry = useMemo(() => progressEntries[0], [progressEntries]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    const latestScore = latestEntry?.score;
+    const profilePayload = profile;
+
+    setRecommendationState((previous) => ({
+      ...previous,
+      status: "loading",
+      error: undefined
+    }));
+
+    async function fetchRecommendations() {
+      try {
+        const response = await fetch("/api/recommendations", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          signal: controller.signal,
+          body: JSON.stringify({ profile: profilePayload, latestScore })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Recommendations endpoint returned ${response.status}`);
+        }
+
+        const payload = (await response.json()) as {
+          recommendations?: RecommendationBuckets;
+          source?: RecSource;
+          model?: string;
+          error?: string;
+        };
+
+        const buckets = payload?.recommendations ?? normalizeBuckets(profilePayload, latestScore);
+        const source = isModelSource(payload?.source) ? payload.source : "local";
+
+        setRecommendationState({
+          status: "ready",
+          source,
+          model: payload.model,
+          buckets,
+          error: payload.error
+        });
+      } catch (error) {
+        if ((error as Error)?.name === "AbortError") {
+          return;
+        }
+
+        setRecommendationState({
+          status: "error",
+          source: "local",
+          buckets: normalizeBuckets(profilePayload, latestScore),
+          error: error instanceof Error ? error.message : "Failed to load recommendations"
+        });
+      }
+    }
+
+    void fetchRecommendations();
+    return () => controller.abort();
+  }, [profile, latestEntry?.score]);
+
+  const actions = useMemo(() => buildActionSetsFromBuckets(recommendationState.buckets), [recommendationState.buckets]);
+
   const matches: ClinicMatch[] = useMemo(
     () => fitClinicToProfile(profile, latestEntry?.score ?? 60),
-    [profile, latestEntry?.score]
-  );
-
-  const actions = useMemo(
-    () => buildActionSets(profile, latestEntry?.score),
     [profile, latestEntry?.score]
   );
 
@@ -465,14 +552,15 @@ export default function HairClinicWorkspace() {
               <article className="score-card muted">Upload a photo to create your first checkpoint.</article>
             )}
 
-            <article className="score-card">
-              <h3>Guided recommendation summary</h3>
-              <ul>{toBulletList(buildActionSets(profile, latestEntry?.score).slice(0, 3).map((r) => r.action))}</ul>
+              <article className="score-card">
+                <h3>Guided recommendation summary</h3>
+              <ul>{toBulletList(actions.slice(0, 3).map((r) => r.action))}</ul>
+              {recommendationState.status === "loading" ? <p className="status-running">Refreshing recommendations…</p> : null}
               <p>
                 We use only profile + photo signals, then refine with clinic outcome data and user preferences.
               </p>
-            </article>
-          </div>
+              </article>
+            </div>
 
           {progressEntries.length > 0 ? (
             <div>
@@ -513,6 +601,11 @@ export default function HairClinicWorkspace() {
             <p className="section-subtitle">
               Action buckets are generated from profile + latest checkpoint. Replace this engine with your medical advisory
               models as you integrate external signals.
+            </p>
+            <p className="section-helper">
+              Recommendation source: <strong>{recommendationState.source === "model" ? "AI model" : "Local deterministic fallback"}</strong>
+              {recommendationState.model ? ` · model: ${recommendationState.model}` : ""}
+              {recommendationState.status === "error" ? ` · ${recommendationState.error}` : ""}
             </p>
           </header>
           {latestEntry ? (
