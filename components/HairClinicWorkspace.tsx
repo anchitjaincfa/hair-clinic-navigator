@@ -238,12 +238,28 @@ export default function HairClinicWorkspace() {
   return (
     <div className="stack">
       <header className="hero">
-        <div className="eyebrow">AI-native idea implementation from Ideabrowser</div>
-        <h1>The NerdWallet of Hair Clinics</h1>
-        <p>
-          Match users with verified clinics using skin-signal + behavior inputs, then route them to the right
-          treatment sequence and financing options.
-        </p>
+        <div className="hero-content">
+          <div className="eyebrow">AI-native idea implementation from Ideabrowser</div>
+          <h1>The NerdWallet of Hair Clinics</h1>
+          <p>
+            Match users with verified clinics using skin-signal + behavior inputs, then route them to the right
+            treatment sequence and financing options.
+          </p>
+        </div>
+        <div className="hero-kpis">
+          <article>
+            <strong>4-step workflow</strong>
+            <span>Profile → Score → Plan → Match</span>
+          </article>
+          <article>
+            <strong>Outcome-aware</strong>
+            <span>12M+ verified clinic outcomes</span>
+          </article>
+          <article>
+            <strong>Consent-first</strong>
+            <span>Local-first photo analysis prototype</span>
+          </article>
+        </div>
       </header>
 
       <nav className="steps" aria-label="workspace steps">
@@ -251,36 +267,42 @@ export default function HairClinicWorkspace() {
           className={activeStep === "profile" ? "step active" : "step"}
           onClick={() => setActiveStep("profile")}
         >
-          1. Profile
+          <span className="step-index">01</span>
+          Profile
         </button>
         <button
           className={activeStep === "photo" ? "step active" : "step"}
           onClick={() => setActiveStep("photo")}
         >
-          2. Photo Score
+          <span className="step-index">02</span>
+          Photo Score
         </button>
         <button
           className={activeStep === "recommendations" ? "step active" : "step"}
           onClick={() => setActiveStep("recommendations")}
         >
-          3. Plan
+          <span className="step-index">03</span>
+          Plan
         </button>
         <button
           className={activeStep === "clinics" ? "step active" : "step"}
           onClick={() => setActiveStep("clinics")}
         >
-          4. Clinic Match
+          <span className="step-index">04</span>
+          Clinic Match
         </button>
       </nav>
 
       {activeStep === "profile" ? (
         <section className="panel">
-          <h2>Build a user profile</h2>
-          <p className="section-subtitle">
-            This profile informs clinic matching and recommendation relevance before a user hits first consult.
-          </p>
+          <header className="section-head">
+            <h2>Build a user profile</h2>
+            <p className="section-subtitle">
+              This profile informs clinic matching and recommendation relevance before a user hits first consult.
+            </p>
+          </header>
           <div className="grid">
-            <label>
+            <label className="field">
               Age band
               <select
                 value={profile.ageBand}
@@ -292,7 +314,7 @@ export default function HairClinicWorkspace() {
                 <option value="50+">50+</option>
               </select>
             </label>
-            <label>
+            <label className="field">
               Gender
               <select
                 value={profile.gender}
@@ -304,7 +326,7 @@ export default function HairClinicWorkspace() {
                 <option value="prefer_not_to_say">Prefer not to say</option>
               </select>
             </label>
-            <label>
+            <label className="field">
               Location
               <input
                 value={profile.location}
@@ -312,7 +334,7 @@ export default function HairClinicWorkspace() {
                 placeholder="San Jose, CA"
               />
             </label>
-            <label>
+            <label className="field">
               Monthly budget (USD)
               <input
                 type="number"
@@ -320,7 +342,7 @@ export default function HairClinicWorkspace() {
                 onChange={(e) => onProfileChange("monthlyBudgetUSD", Number(e.target.value))}
               />
             </label>
-            <label>
+            <label className="field">
               Concern level
               <select
                 value={profile.concernLevel}
@@ -332,7 +354,7 @@ export default function HairClinicWorkspace() {
                 <option value="rapid">Rapid</option>
               </select>
             </label>
-            <label>
+            <label className="field">
               Target timeline (months)
               <input
                 type="range"
@@ -345,7 +367,7 @@ export default function HairClinicWorkspace() {
               />
               <small>{profile.treatmentTimelineGoalMonths} months</small>
             </label>
-            <label>
+            <label className="field">
               Scalp sensitivity
               <select
                 value={profile.scalpSensitivity}
@@ -358,7 +380,7 @@ export default function HairClinicWorkspace() {
                 <option value="high">High</option>
               </select>
             </label>
-            <label>
+            <label className="field">
               Stress level
               <select
                 value={profile.stressLevel}
@@ -372,24 +394,28 @@ export default function HairClinicWorkspace() {
               </select>
             </label>
           </div>
-          <p className="section-action">
+          <p className="section-action-note">
             Profile complete: use the next step to score a recent photo and estimate the hairline trend.
           </p>
-          <button className="primary" onClick={() => setActiveStep("photo")}>
-            Continue to photo analysis
-          </button>
+          <div className="section-action">
+            <button className="primary" onClick={() => setActiveStep("photo")}>
+              Continue to photo analysis
+            </button>
+          </div>
         </section>
       ) : null}
 
       {activeStep === "photo" ? (
         <section className="panel">
-          <h2>Track your hairline with evidence</h2>
-          <p className="section-subtitle">
-            Upload one photo per checkpoint. The browser extracts a coarse signal only and then stores the score
-            locally in your browser.
-          </p>
+          <header className="section-head">
+            <h2>Track your hairline with evidence</h2>
+            <p className="section-subtitle">
+              Upload one photo per checkpoint. The browser extracts a coarse signal only and then stores the score
+              locally in your browser.
+            </p>
+          </header>
           <div className="photo-uploader">
-            <label>
+            <label className="upload-zone">
               Add a front-scalp photo
               <input
                 type="file"
@@ -402,8 +428,8 @@ export default function HairClinicWorkspace() {
                 disabled={analysisState.status === "running"}
               />
             </label>
-            {analysisState.status === "running" ? <p>Running analysis…</p> : null}
-            {analysisState.status === "done" ? <p>Latest score added.</p> : null}
+            {analysisState.status === "running" ? <p className="status-running">Running analysis…</p> : null}
+            {analysisState.status === "done" ? <p className="status-done">Latest score added.</p> : null}
             {analysisState.status === "error" ? <p className="error">{analysisState.message}</p> : null}
           </div>
           <div className="scores-grid">
@@ -412,7 +438,7 @@ export default function HairClinicWorkspace() {
                 <h3>Latest photo score</h3>
                 <div className="score-value">{latestEntry.score}</div>
                 <p>
-                  Stage: {stageLabel(latestEntry.stage)} &nbsp;•&nbsp; Trend:{" "}
+                  Stage: <strong>{stageLabel(latestEntry.stage)}</strong> · Trend:{" "}
                   <strong>{progressTrend >= 0 ? `+${progressTrend}` : `${progressTrend}`}</strong>
                   {progressEntries.length > 1 ? " vs previous" : ""}
                 </p>
@@ -440,8 +466,15 @@ export default function HairClinicWorkspace() {
               <ol className="history">
                 {progressEntries.map((entry, index) => (
                   <li key={entry.id}>
-                    <span>#{index + 1}</span> {new Date(entry.date).toLocaleDateString()} — {entry.fileName} — score{" "}
-                    <strong>{entry.score}</strong> — {stageLabel(entry.stage)}
+                    <span className="history-index">#{index + 1}</span>
+                    <div>
+                      <p>
+                        {new Date(entry.date).toLocaleDateString()} · {entry.fileName}
+                      </p>
+                      <p>
+                        score <strong>{entry.score}</strong> · {stageLabel(entry.stage)}
+                      </p>
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -461,11 +494,13 @@ export default function HairClinicWorkspace() {
 
       {activeStep === "recommendations" ? (
         <section className="panel">
-          <h2>Recommendation roadmap</h2>
-          <p className="section-subtitle">
-            Action buckets are generated from profile + latest checkpoint. Replace this engine with your medical advisory
-            models as you integrate external signals.
-          </p>
+          <header className="section-head">
+            <h2>Recommendation roadmap</h2>
+            <p className="section-subtitle">
+              Action buckets are generated from profile + latest checkpoint. Replace this engine with your medical advisory
+              models as you integrate external signals.
+            </p>
+          </header>
           {latestEntry ? (
             <p className="section-helper">
               Current score: <strong>{latestEntry.score}</strong> ({stageLabel(latestEntry.stage)}), based on image and
@@ -500,10 +535,12 @@ export default function HairClinicWorkspace() {
 
       {activeStep === "clinics" ? (
         <section className="panel">
-          <h2>Clinic comparison board</h2>
-          <p className="section-subtitle">
-            A trust-first match board: outcome rate, consult speed, review quality, and commission economics.
-          </p>
+          <header className="section-head">
+            <h2>Clinic comparison board</h2>
+            <p className="section-subtitle">
+              A trust-first match board: outcome rate, consult speed, review quality, and commission economics.
+            </p>
+          </header>
           <div className="clinic-controls">
             <label>
               Search by city/specialty
