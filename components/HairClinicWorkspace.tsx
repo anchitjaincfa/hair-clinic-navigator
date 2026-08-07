@@ -268,28 +268,40 @@ export default function HairClinicWorkspace() {
           onClick={() => setActiveStep("profile")}
         >
           <span className="step-index">01</span>
-          Profile
+          <span className="step-copy">
+            <strong>Profile</strong>
+            <small>Tell us who we&apos;re helping</small>
+          </span>
         </button>
         <button
           className={activeStep === "photo" ? "step active" : "step"}
           onClick={() => setActiveStep("photo")}
         >
           <span className="step-index">02</span>
-          Photo Score
+          <span className="step-copy">
+            <strong>Photo Score</strong>
+            <small>Create your first evidence checkpoint</small>
+          </span>
         </button>
         <button
           className={activeStep === "recommendations" ? "step active" : "step"}
           onClick={() => setActiveStep("recommendations")}
         >
           <span className="step-index">03</span>
-          Plan
+          <span className="step-copy">
+            <strong>Plan</strong>
+            <small>Generate treatment playbook</small>
+          </span>
         </button>
         <button
           className={activeStep === "clinics" ? "step active" : "step"}
           onClick={() => setActiveStep("clinics")}
         >
           <span className="step-index">04</span>
-          Clinic Match
+          <span className="step-copy">
+            <strong>Clinic Match</strong>
+            <small>Compare providers and economics</small>
+          </span>
         </button>
       </nav>
 
@@ -415,9 +427,11 @@ export default function HairClinicWorkspace() {
             </p>
           </header>
           <div className="photo-uploader">
-            <label className="upload-zone">
-              Add a front-scalp photo
+            <label className="upload-zone" htmlFor="photo-upload">
+              <span className="upload-title">Add a front-scalp photo</span>
+              <span className="upload-subtitle">Image-based checkpoint; no data leaves your browser</span>
               <input
+                id="photo-upload"
                 type="file"
                 accept="image/*"
                 onChange={(event) => {
@@ -542,11 +556,11 @@ export default function HairClinicWorkspace() {
             </p>
           </header>
           <div className="clinic-controls">
-            <label>
+            <label className="field">
               Search by city/specialty
               <input value={clinicSearch} onChange={(e) => setClinicSearch(e.target.value)} placeholder="Type keywords..." />
             </label>
-            <label>
+            <label className="field">
               Price band
               <select value={priceFilter} onChange={(e) => setPriceFilter(e.target.value as "$$" | "$$$" | "$$$$" | "")}>
                 <option value="">Any</option>
