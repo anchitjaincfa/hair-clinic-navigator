@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Nunito_Sans } from "next/font/google";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,10 +8,10 @@ export const metadata: Metadata = {
     "Compare verified hair clinics, track hairline progression from photos, and generate next-step recommendations."
 };
 
-const serif = Manrope({
+const nunito = Nunito_Sans({
   subsets: ["latin"],
-  variable: "--font-manrope",
-  weight: ["400", "500", "600", "700", "800"]
+  variable: "--font-nunito",
+  weight: ["400", "500", "600", "700", "800", "900"]
 });
 
 export default function RootLayout({
@@ -21,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={serif.variable}>
+      <body className={nunito.variable}>
         <main className="page-shell">{children}</main>
       </body>
     </html>
